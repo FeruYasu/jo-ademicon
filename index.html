@@ -364,11 +364,17 @@ footer{border-top:1px solid var(--line);padding:36px 0;}
 @media (max-width:900px){
   section{padding:72px 0;}
   .nav-links{display:none;}
-  /* no celular a foto vertical ganha uma faixa livre abaixo do simulador */
-  .hero{padding:56px 0 400px;}
-  .hero-bg{object-position:58% bottom;}
-  .hero::after{
-    background:linear-gradient(180deg, rgba(11,22,38,0.94) 0%, rgba(11,22,38,0.78) 50%, rgba(11,22,38,0.12) 100%);
+  /* no celular a foto vira uma banda no topo, entre o header e o título */
+  .hero{padding:0 0 64px;}
+  .hero::after{display:none;}
+  .hero-pic{display:block;position:relative;margin-bottom:40px;}
+  .hero-bg{
+    position:static;width:100%;height:250px;
+    object-fit:cover;object-position:center bottom;
+  }
+  .hero-pic::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(11,22,38,0.5) 0%, rgba(11,22,38,0.06) 35%, rgba(11,22,38,0.15) 65%, #0B1626 100%);
   }
   .hero-grid{grid-template-columns:1fr;gap:48px;}
   .dor-grid{grid-template-columns:1fr;gap:40px;}
@@ -427,7 +433,7 @@ footer{border-top:1px solid var(--line);padding:36px 0;}
     Papel na venda: mostrar o bem desejado no clima da página.
     Desktop: fachada larga ao anoitecer. Mobile: versão vertical com o céu
     no topo (atrás do texto) e a casa iluminada na parte de baixo. -->
-  <picture>
+  <picture class="hero-pic">
     <source media="(max-width:900px)" srcset="assets/img/hero-casa-mobile.jpg">
     <img class="hero-bg" src="assets/img/hero-casa.jpg" alt="" aria-hidden="true" onerror="this.parentElement.remove()">
   </picture>
