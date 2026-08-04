@@ -468,10 +468,10 @@ footer{border-top:1px solid var(--line);padding:36px 0;}
         <strong>Simule sua carta</strong>
         <span>Sem juros</span>
       </div>
-      <div class="sim-valor">R$ <span id="simValor">150.000</span></div>
+      <div class="sim-valor">R$ <span id="simValor">200.000</span></div>
 
       <label for="simSlider">Valor da carta de crédito</label>
-      <input type="range" id="simSlider" min="30000" max="500000" step="5000" value="150000">
+      <input type="range" id="simSlider" min="0" max="7" step="1" value="2">
 
       <div class="sim-row">
         <div>
@@ -490,12 +490,12 @@ footer{border-top:1px solid var(--line);padding:36px 0;}
 
       <div class="sim-result">
         <div>
-          <div class="rlabel">Parcela estimada</div>
-          <div class="rvalor"><span id="simParcela">R$ 738</span> <small>por mês</small></div>
+          <div class="rlabel">Parcela a partir de</div>
+          <div class="rvalor"><span id="simParcela">R$ 674,55</span> <small>por mês</small></div>
         </div>
-        <a href="#" class="btn btn-gold btn-sm js-whats" data-msg="sim">Quero os valores exatos</a>
+        <a href="#" class="btn btn-gold btn-sm js-whats" data-msg="sim">Quero garantir essa condição</a>
       </div>
-      <p class="sim-nota">Estimativa apenas ilustrativa, sem valor contratual. Os números oficiais do seu grupo saem na simulação gratuita com o Jônatas.</p>
+      <p class="sim-nota">Valores da tabela de referência vigente, sujeitos ao grupo disponível na adesão. Confirme as condições do seu caso com o Jônatas.</p>
     </div>
   </div>
 </section>
@@ -777,13 +777,29 @@ function linkZap(msg){
   return "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(msg);
 }
 
-// prazo fixo por objetivo
-var PRAZOS = { imovel: 220, veiculo: 90, servicos: 50 };
+// Tabela de referência por objetivo: [crédito, parcela "a partir de"]
+var TABELAS = {
+  imovel: { prazo: 220, linhas: [
+    [80000, 269.82], [100000, 337.27], [200000, 674.55], [300000, 1011.82],
+    [400000, 1349.20], [500000, 1800.00], [700000, 2520.00], [1000000, 3600.00]
+  ]},
+  veiculo: { prazo: 90, linhas: [
+    [40000, 278.88], [48000, 334.67], [52000, 362.53], [56000, 390.43],
+    [60000, 418.32], [68000, 474.11], [76000, 529.87], [80000, 557.73],
+    [85000, 592.63], [90000, 724.32], [100000, 804.80], [105000, 845.04],
+    [115000, 925.52]
+  ]},
+  servicos: { prazo: 50, linhas: [
+    [15000, 332.04], [20000, 442.72], [25000, 553.40], [30000, 664.08],
+    [40000, 885.44], [50000, 1106.80], [60000, 1328.00], [75000, 1660.20],
+    [80000, 1770.88], [90000, 1992.24], [100000, 2213.60]
+  ]}
+};
 
 function atualizaLinks(){
   var tipoEl = document.getElementById("simTipo");
   var tipo = tipoEl.options[tipoEl.selectedIndex].text;
-  var prazo = PRAZOS[tipoEl.value] + " meses";
+  var prazo = TABELAS[tipoEl.value].prazo + " meses";
   var valor = document.getElementById("simValor").textContent;
 
   var msgSim = "Olá Jônatas! Simulei uma carta de R$ " + valor + " para " + tipo + " em " + prazo + " e quero receber os valores oficiais da Ademicon.";
@@ -804,22 +820,28 @@ var tipoSelect = document.getElementById("simTipo");
 function fmt(n){
   return Math.round(n).toLocaleString("pt-BR");
 }
+function fmtMoeda(n){
+  return n.toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
 
 function recalcula(){
-  var valor = parseInt(slider.value, 10);
-  var prazo = PRAZOS[tipoSelect.value];
-  // Estimativa ilustrativa: valor da carta acrescido de uma taxa de
-  // administração aproximada de 18% do crédito, diluída no prazo.
-  // Não representa a tabela oficial de nenhum grupo Ademicon.
-  var parcela = (valor * 1.18) / prazo;
-  document.getElementById("simValor").textContent = fmt(valor);
-  document.getElementById("simPrazoTexto").textContent = prazo + " meses";
-  document.getElementById("simParcela").textContent = "R$ " + fmt(parcela);
+  var t = TABELAS[tipoSelect.value];
+  var linha = t.linhas[parseInt(slider.value, 10)];
+  document.getElementById("simValor").textContent = fmt(linha[0]);
+  document.getElementById("simPrazoTexto").textContent = t.prazo + " meses";
+  document.getElementById("simParcela").textContent = "R$ " + fmtMoeda(linha[1]);
   atualizaLinks();
 }
 
+function trocaObjetivo(){
+  var t = TABELAS[tipoSelect.value];
+  slider.max = t.linhas.length - 1;
+  slider.value = Math.round((t.linhas.length - 1) / 2);
+  recalcula();
+}
+
 slider.addEventListener("input", recalcula);
-tipoSelect.addEventListener("change", recalcula);
+tipoSelect.addEventListener("change", trocaObjetivo);
 recalcula();
 
 // ===================== FAQ =====================
