@@ -1,0 +1,15 @@
+# Skills do Higgsfield instaladas via "npx skills add" (reinstaláveis pelo skills-lock.json)
+.agents/
+.claude/skills/
+
+# Configuração local do Claude Code (específica desta máquina)
+.claude/settings.local.json
+
+# Original pesado da foto (a versão usada no site é assets/jonatas.jpg)
+ChatGPT Image*.png
+
+# Dependências e lixo de sistema
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

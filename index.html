@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jônatas Yasumoto | Consórcio Ademicon sem juros</title>
+<meta name="description" content="Chegue ao seu imóvel ou carro pagando pelo bem, não pelos juros. Simulação gratuita de carta de crédito Ademicon com o consultor Jônatas Yasumoto.">
+
+<!-- PLACEHOLDER: pixel de rastreamento (Meta Pixel / Google Tag) entra aqui -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   DIREÇÃO VISUAL
+   Conceito: banco privado sem banco. Sobriedade de gestora de
+   patrimônio, com o juro riscado da conta.
+   Paleta: navy profundo como base, marfim nas seções de respiro,
+   dourado reservado exclusivamente para ações.
+   ============================================================ */
+:root{
+  --navy:#0B1626;        /* fundo principal */
+  --navy-panel:#13233A;  /* painéis elevados */
+  --ink-light:#F2F5F9;   /* texto sobre navy, contraste 16:1 */
+  --ink-dim:#9FB2C8;     /* texto secundário sobre navy, contraste 7:1 */
+  --ivory:#F3F0E9;       /* seções claras */
+  --ink-dark:#122036;    /* texto sobre marfim, contraste 14:1 */
+  --ink-dark-soft:#44506244; /* apenas para réguas sobre marfim */
+  --gold:#D8A93D;        /* cor de destaque: SOMENTE em ações */
+  --line:rgba(242,245,249,0.13);
+  --line-dark:rgba(18,32,54,0.16);
+  --max:1100px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--navy);
+  color:var(--ink-light);
+  font-family:'Archivo',sans-serif;
+  font-size:17px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{
+  font-family:'Newsreader',serif;
+  font-weight:500;
+  line-height:1.12;
+  letter-spacing:-0.01em;
+}
+h1{font-size:clamp(36px,4.8vw,56px);}
+h2{font-size:clamp(28px,3.6vw,40px);}
+h3{font-size:20px;font-weight:600;}
+p{max-width:65ch;}
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;display:block;}
+em{font-style:italic;}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px;}
+
+/* rótulo pequeno acima dos títulos */
+.tag{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+  margin-bottom:16px;
+}
+.light .tag{color:#5A6B82;}
+
+/* juros riscado: motivo visual da página */
+.riscado{text-decoration:line-through;text-decoration-thickness:2px;color:var(--ink-dim);}
+.light .riscado{color:#5A6B82;}
+
+/* botões: única aplicação do dourado */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:15px 28px;
+  font-family:'Archivo',sans-serif;
+  font-size:15px;font-weight:600;
+  border:none;border-radius:6px;cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn-gold{background:var(--gold);color:var(--navy);}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 10px 26px -10px rgba(216,169,61,0.55);}
+.btn-ghost{background:transparent;color:var(--ink-light);border:1px solid var(--line);}
+.btn-ghost:hover{border-color:var(--ink-light);}
+.light .btn-ghost{color:var(--ink-dark);border-color:var(--line-dark);}
+.light .btn-ghost:hover{border-color:var(--ink-dark);}
+.btn-sm{padding:11px 18px;font-size:14px;}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px;}
+
+/* seções */
+section{padding:104px 0;}
+#prova{border-top:1px solid var(--line);}
+.light{background:var(--ivory);color:var(--ink-dark);}
+.light p{color:#37455C;}
+.sec-head{max-width:680px;margin-bottom:56px;}
+.sec-head p{margin-top:16px;color:var(--ink-dim);}
+.light .sec-head p{color:#37455C;}
+
+/* revelação suave ao rolar */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+.reveal.in{opacity:1;transform:none;}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *{transition:none !important;animation:none !important;}
+  .reveal{opacity:1;transform:none;}
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(11,22,38,0.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;max-width:var(--max);margin:0 auto;}
+.brand{font-family:'Newsreader',serif;font-size:19px;font-weight:600;line-height:1.1;}
+.brand small{
+  display:block;font-family:'Archivo',sans-serif;
+  font-size:10.5px;font-weight:600;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--ink-dim);margin-top:3px;
+}
+.nav-links{display:flex;gap:28px;font-size:14px;font-weight:500;color:var(--ink-dim);}
+.nav-links a:hover{color:var(--ink-light);}
+
+/* ============================================================
+   PRIMEIRA DOBRA
+   ============================================================ */
+.hero{padding:88px 0 104px;position:relative;overflow:hidden;}
+.hero-bg{
+  position:absolute;inset:0;z-index:-2;
+  width:100%;height:100%;object-fit:cover;object-position:center 60%;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(100deg, rgba(11,22,38,0.96) 0%, rgba(11,22,38,0.88) 45%, rgba(11,22,38,0.62) 100%);
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:64px;align-items:center;}
+.hero h1{margin-bottom:24px;}
+.hero h1 em{font-weight:500;}
+.hero .lead{font-size:18px;color:var(--ink-dim);margin-bottom:36px;}
+.hero .lead strong{color:var(--ink-light);font-weight:600;}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:40px;}
+.hero-selos{display:flex;gap:10px 28px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-dim);}
+.hero-selos span{display:flex;align-items:center;gap:8px;}
+.hero-selos svg{flex-shrink:0;}
+
+/* simulador */
+.sim{
+  background:var(--navy-panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:32px;
+}
+.sim-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:24px;}
+.sim-head strong{font-family:'Newsreader',serif;font-size:19px;font-weight:600;}
+.sim-head span{font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-dim);font-weight:600;}
+.sim-valor{font-family:'Newsreader',serif;font-size:42px;font-weight:500;margin-bottom:20px;}
+.sim label{
+  display:block;font-size:11.5px;font-weight:600;
+  letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--ink-dim);margin-bottom:8px;
+}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:4px;border-radius:2px;
+  background:rgba(242,245,249,0.22);
+  margin-bottom:24px;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--gold);border:none;cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--gold);border:none;cursor:pointer;
+}
+.sim-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;}
+.sim select{
+  width:100%;
+  background:rgba(242,245,249,0.07);
+  border:1px solid var(--line);border-radius:6px;
+  padding:12px;color:var(--ink-light);
+  font-family:'Archivo',sans-serif;font-size:15px;
+}
+.sim select option{color:var(--ink-dark);background:var(--ivory);}
+.sim-result{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  border-top:1px solid var(--line);padding-top:22px;
+}
+.sim-result .rlabel{font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-dim);font-weight:600;margin-bottom:4px;}
+.sim-result .rvalor{font-family:'Newsreader',serif;font-size:28px;font-weight:500;}
+.sim-result .rvalor small{font-family:'Archivo',sans-serif;font-size:13px;color:var(--ink-dim);}
+.sim-nota{font-size:12px;color:var(--ink-dim);margin-top:18px;line-height:1.5;}
+
+/* ============================================================
+   DOR
+   ============================================================ */
+.dor-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;}
+/* números em destaque no título: o 1 grande em itálico, o 2 circulado */
+.num-forte{
+  font-style:italic;font-weight:600;font-size:1.28em;line-height:0;
+  padding:0 0.04em;
+}
+.num-circulo{
+  display:inline-grid;place-items:center;
+  width:1.34em;height:1.34em;
+  border:3px solid currentColor;border-radius:50%;
+  transform:rotate(-8deg);
+  vertical-align:-0.18em;
+}
+.dor-conta{
+  background:#FFFFFF;
+  border:1px solid var(--line-dark);
+  border-radius:12px;
+  padding:32px;
+}
+.dor-conta .titulo{font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#5A6B82;margin-bottom:20px;}
+.dor-linha{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line-dark);font-size:15.5px;}
+.dor-linha:last-of-type{border-bottom:none;}
+.dor-linha .neg{font-weight:600;}
+.dor-nota{font-size:12.5px;color:#5A6B82;margin-top:16px;line-height:1.5;}
+
+/* ============================================================
+   MECANISMO
+   ============================================================ */
+.mec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.mec-item{background:var(--navy);padding:36px 30px;}
+.mec-item .num{font-family:'Newsreader',serif;font-style:italic;font-size:17px;color:var(--ink-dim);margin-bottom:20px;}
+.mec-item h3{margin-bottom:12px;}
+.mec-item p{font-size:15px;color:var(--ink-dim);}
+
+/* ============================================================
+   COMPARATIVO
+   ============================================================ */
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.comp-card{background:#FFFFFF;border:1px solid var(--line-dark);border-radius:12px;padding:32px;}
+.comp-card h3{margin-bottom:6px;}
+.comp-card .sub{font-size:13.5px;font-weight:600;margin-bottom:22px;color:#B0533F;}
+.comp-card ul{list-style:none;}
+.comp-card li{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:12px 0;border-top:1px solid var(--line-dark);
+  font-size:15.5px;color:#5A6B82;
+}
+.comp-card li svg{flex-shrink:0;margin-top:4px;}
+.comp-card li strong{color:var(--ink-dark);font-weight:600;}
+/* card do consórcio: protagonista, em navy sobre o fundo marfim */
+.comp-card.destaque{
+  background:var(--navy-panel);
+  border-color:var(--navy-panel);
+  color:var(--ink-light);
+  box-shadow:0 24px 48px -24px rgba(11,22,38,0.45);
+}
+.comp-card.destaque h3{color:var(--ink-light);}
+.comp-card.destaque .sub{color:#7CC79A;}
+.comp-card.destaque li{color:var(--ink-dim);border-top-color:var(--line);}
+.comp-card.destaque li strong{color:var(--ink-light);}
+
+/* ============================================================
+   QUEM TE ACOMPANHA
+   ============================================================ */
+.quem-grid{display:grid;grid-template-columns:0.8fr 1.2fr;gap:64px;align-items:center;}
+.quem-foto img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);}
+.quem h2{margin-bottom:20px;}
+.quem p{color:var(--ink-dim);margin-bottom:16px;}
+.quem p strong{color:var(--ink-light);font-weight:600;}
+.quem ul{list-style:none;margin:28px 0 36px;display:grid;gap:14px;}
+.quem li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;}
+.quem li svg{flex-shrink:0;margin-top:4px;}
+
+/* ============================================================
+   O QUE DÁ PRA CONQUISTAR (vitrine do desejo: mosaico de fotos)
+   ============================================================ */
+.bens-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;}
+.bem-tile{
+  position:relative;display:block;
+  min-height:440px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(160deg,#1B2C44,#0B1626);
+}
+.bem-tile img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:transform .6s ease;
+}
+.bem-tile:hover img{transform:scale(1.05);}
+.bem-tile::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(11,22,38,0.92) 0%, rgba(11,22,38,0.35) 45%, rgba(11,22,38,0.02) 75%);
+}
+.bem-info{position:absolute;left:30px;right:30px;bottom:28px;z-index:1;}
+.bem-info h3{font-size:clamp(24px,2.4vw,31px);font-weight:500;color:var(--ink-light);margin-bottom:8px;}
+.bem-info p{font-size:15px;color:#C5D2E2;max-width:46ch;margin-bottom:14px;}
+.bem-cta{
+  font-size:13.5px;font-weight:700;color:var(--gold);
+  letter-spacing:0.02em;
+  border-bottom:2px solid var(--gold);padding-bottom:2px;
+  transition:opacity .2s ease;
+}
+.bem-tile:hover .bem-cta{opacity:0.85;}
+.b7{grid-column:span 7;}
+.b5{grid-column:span 5;}
+
+/* ============================================================
+   PROVA INSTITUCIONAL
+   ============================================================ */
+.prova-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:40px 24px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:48px 0;margin-top:8px;
+}
+.prova-grid .num{font-family:'Newsreader',serif;font-size:clamp(30px,3.2vw,42px);font-weight:500;}
+.prova-grid .lbl{font-size:13.5px;color:var(--ink-dim);margin-top:8px;}
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+.faq{max-width:760px;}
+.faq-item{border-bottom:1px solid var(--line-dark);}
+.faq-q{
+  width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;
+  padding:24px 4px;background:none;border:none;cursor:pointer;
+  font-family:'Archivo',sans-serif;font-size:16.5px;font-weight:600;
+  color:var(--ink-dark);text-align:left;
+}
+.faq-q .sinal{font-family:'Newsreader',serif;font-size:24px;font-weight:400;transition:transform .2s ease;flex-shrink:0;}
+.faq-item.aberto .sinal{transform:rotate(45deg);}
+.faq-a{overflow:hidden;max-height:0;transition:max-height .3s ease;}
+.faq-item.aberto .faq-a{max-height:320px;}
+.faq-a p{padding:0 4px 26px;font-size:15.5px;}
+
+/* ============================================================
+   FECHAMENTO
+   ============================================================ */
+.final{text-align:center;padding:128px 0;}
+.final h2{max-width:720px;margin:0 auto 20px;}
+.final p{max-width:560px;margin:0 auto 40px;color:var(--ink-dim);}
+.final-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+footer{border-top:1px solid var(--line);padding:36px 0;}
+.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-dim);}
+
+/* botão flutuante de WhatsApp */
+.fab{
+  position:fixed;bottom:22px;right:22px;z-index:60;
+  width:56px;height:56px;border-radius:50%;
+  background:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 12px 28px -8px rgba(0,0,0,0.5);
+  transition:transform .2s ease;
+}
+.fab:hover{transform:scale(1.06);}
+
+/* ============================================================
+   RESPONSIVO
+   ============================================================ */
+@media (max-width:900px){
+  section{padding:72px 0;}
+  .nav-links{display:none;}
+  .hero{padding:56px 0 72px;}
+  .hero-grid{grid-template-columns:1fr;gap:48px;}
+  .dor-grid{grid-template-columns:1fr;gap:40px;}
+  .mec-grid{grid-template-columns:1fr;}
+  .comp-grid{grid-template-columns:1fr;}
+  .quem-grid{grid-template-columns:1fr;gap:40px;}
+  .quem-foto{max-width:380px;}
+  .b7,.b5{grid-column:span 12;}
+  .bem-tile{min-height:340px;}
+  .bem-info{left:22px;right:22px;bottom:20px;}
+  .prova-grid{grid-template-columns:repeat(2,1fr);padding:40px 0;}
+  .sim{padding:24px;}
+  .final{padding:88px 0;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header>
+  <div class="nav">
+    <div class="brand">
+      Jônatas Yasumoto
+      <small>Consultor Ademicon</small>
+    </div>
+    <nav class="nav-links" aria-label="Seções da página">
+      <a href="#mecanismo">Por que funciona</a>
+      <a href="#comparativo">Consórcio x financiamento</a>
+      <a href="#quem">Quem te acompanha</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a href="#" class="btn btn-gold btn-sm js-whats" data-msg="geral">Quero simular</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== PRIMEIRA DOBRA =====================
+  Variação no ar: V1, foco na dor dos juros. Acerta quem já pesquisou
+  financiamento e se assustou com o custo total.
+
+  V2 (foco em patrimônio, acerta o planejador de longo prazo):
+  <h1>Cada parcela vira patrimônio. <em>Nenhuma vira juros.</em></h1>
+  <p class="lead">No consórcio Ademicon, tudo o que você paga caminha
+  para o seu imóvel ou carro. Sem juros, sem entrada, com uma taxa de
+  administração diluída no prazo. Simule e compare com o financiamento.</p>
+
+  V3 (foco em revolta com o banco, acerta quem já financia algo hoje):
+  <h1>Pare de trabalhar para o banco. <em>Compre o seu bem pelo preço dele.</em></h1>
+  <p class="lead">Financiamento longo pode custar quase o dobro do valor
+  do bem quando a conta termina. O consórcio elimina os juros dessa conta.
+  Veja a diferença na sua simulação gratuita.</p>
+============================================================== -->
+<section class="hero" id="inicio">
+  <!-- Imagem de fundo da primeira dobra, gerada no Higgsfield.
+    Papel na venda: mostrar o bem desejado no clima da página.
+    Descrição exata: fachada de casa brasileira contemporânea ao anoitecer,
+    céu azul-marinho profundo, luzes internas quentes acesas, sem pessoas. -->
+  <img class="hero-bg" src="assets/img/hero-casa.jpg" alt="" aria-hidden="true" onerror="this.remove()">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="tag">Consultor autorizado Ademicon</span>
+      <h1>O caminho até o seu imóvel, sem pagar <span class="riscado">juros</span> por ele.</h1>
+      <p class="lead">Num financiamento longo, os juros custam <strong>quase um segundo imóvel</strong>. No consórcio, cada parcela vira patrimônio. Simule e compare.</p>
+      <div class="hero-ctas">
+        <a href="#" class="btn btn-gold js-whats" data-msg="geral">Quero minha simulação gratuita</a>
+        <a href="#mecanismo" class="btn btn-ghost">Quero entender como funciona</a>
+      </div>
+      <div class="hero-selos">
+        <span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z" stroke="#9FB2C8" stroke-width="1.6"/></svg>
+          Modalidade regulada pelo Banco Central
+        </span>
+        <span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#9FB2C8" stroke-width="1.6"/><path d="M8 12l3 3 5-6" stroke="#9FB2C8" stroke-width="1.6"/></svg>
+          Ademicon, maior administradora independente do país
+        </span>
+      </div>
+    </div>
+
+    <div class="sim reveal" aria-label="Simulador de carta de crédito">
+      <div class="sim-head">
+        <strong>Simule sua carta</strong>
+        <span>Sem juros</span>
+      </div>
+      <div class="sim-valor">R$ <span id="simValor">150.000</span></div>
+
+      <label for="simSlider">Valor da carta de crédito</label>
+      <input type="range" id="simSlider" min="30000" max="500000" step="5000" value="150000">
+
+      <div class="sim-row">
+        <div>
+          <label for="simTipo">Objetivo</label>
+          <select id="simTipo">
+            <option value="imovel">Imóvel</option>
+            <option value="veiculo">Veículo</option>
+            <option value="servicos">Serviços</option>
+          </select>
+        </div>
+        <div>
+          <label for="simPrazo">Prazo</label>
+          <select id="simPrazo">
+            <option value="120">120 meses</option>
+            <option value="180">180 meses</option>
+            <option value="240" selected>240 meses</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sim-result">
+        <div>
+          <div class="rlabel">Parcela estimada</div>
+          <div class="rvalor"><span id="simParcela">R$ 738</span> <small>por mês</small></div>
+        </div>
+        <a href="#" class="btn btn-gold btn-sm js-whats" data-msg="sim">Quero os valores exatos</a>
+      </div>
+      <p class="sim-nota">Estimativa apenas ilustrativa, sem valor contratual. Os números oficiais do seu grupo saem na simulação gratuita com o Jônatas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DOR ===================== -->
+<section class="light" id="dor">
+  <div class="wrap dor-grid">
+    <div class="reveal">
+      <span class="tag">A conta que ninguém mostra</span>
+      <h2>No financiamento, você compra <span class="num-forte">1</span> imóvel e paga quase <span class="num-forte num-circulo">2</span>.</h2>
+      <p style="margin-top:18px;">A parcela parece caber no bolso. O problema é o que ela carrega: juros compostos, mês após mês, por vinte ou trinta anos. Dependendo da taxa e do prazo, o total pago se aproxima do dobro do valor do bem.</p>
+      <p style="margin-top:14px;">É por isso que tanta gente adia o imóvel, troca de carro menos do que gostaria, ou aceita pagar caro achando que não existe outro caminho. Existe.</p>
+    </div>
+    <div class="dor-conta reveal" aria-label="Exemplo ilustrativo de financiamento imobiliário">
+      <div class="titulo">Exemplo ilustrativo: financiamento de R$ 300 mil</div>
+      <div class="dor-linha"><span>Valor do imóvel</span><span class="neg">R$ 300.000</span></div>
+      <div class="dor-linha"><span>Prazo</span><span class="neg">30 anos</span></div>
+      <div class="dor-linha"><span>Juros de mercado</span><span class="neg">9% a 14% ao ano</span></div>
+      <div class="dor-linha"><span>Total pago ao final</span><span class="neg">Pode passar de R$ 550.000</span></div>
+      <p class="dor-nota">Valores aproximados com base nas taxas médias praticadas no crédito imobiliário. Na sua simulação, o Jônatas coloca os números do seu caso lado a lado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MECANISMO ===================== -->
+<section id="mecanismo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">Por que não existe juros</span>
+      <h2>No consórcio, o grupo se financia. Nenhum banco empresta nada.</h2>
+      <p>Um grupo de pessoas com o mesmo objetivo contribui todo mês para um fundo comum. Esse fundo compra os bens, um contemplado por vez, até todo mundo receber. A Ademicon administra o grupo e cobra por isso uma taxa diluída nas parcelas. Como não há empréstimo, não há juros.</p>
+    </div>
+    <div class="mec-grid reveal">
+      <div class="mec-item">
+        <div class="num">Passo 1</div>
+        <h3>Você escolhe a carta e a parcela</h3>
+        <p>Com o Jônatas, você define o valor da carta de crédito e o prazo que cabem no seu orçamento. Sem entrada obrigatória.</p>
+      </div>
+      <div class="mec-item">
+        <div class="num">Passo 2</div>
+        <h3>Você é contemplado por sorteio ou lance</h3>
+        <p>Todo mês o grupo contempla participantes. Você pode contar com o sorteio ou antecipar oferecendo um lance, inclusive usando parte da própria carta.</p>
+      </div>
+      <div class="mec-item">
+        <div class="num">Passo 3</div>
+        <h3>Você compra com poder de à vista</h3>
+        <p>Com a carta em mãos, você negocia como quem paga à vista: imóvel novo ou usado, carro, reforma, onde quiser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COMPARATIVO ===================== -->
+<section class="light" id="comparativo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">Lado a lado</span>
+      <h2>Consórcio e financiamento se parecem na parcela. A diferença está no que ela paga.</h2>
+    </div>
+    <div class="comp-grid reveal">
+      <div class="comp-card destaque">
+        <h3>Consórcio Ademicon</h3>
+        <p class="sub">Você paga o bem</p>
+        <ul>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#7CC79A" stroke-width="1.6"/><path d="M8 12l3 3 5-6" stroke="#7CC79A" stroke-width="1.6"/></svg>
+            <span><strong>Sem juros.</strong> Só o valor da carta mais a taxa de administração diluída.</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#7CC79A" stroke-width="1.6"/><path d="M8 12l3 3 5-6" stroke="#7CC79A" stroke-width="1.6"/></svg>
+            <span><strong>Sem entrada obrigatória.</strong> Você começa com a primeira parcela.</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#7CC79A" stroke-width="1.6"/><path d="M8 12l3 3 5-6" stroke="#7CC79A" stroke-width="1.6"/></svg>
+            <span><strong>Análise de crédito só na contemplação,</strong> não na hora de entrar.</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#7CC79A" stroke-width="1.6"/><path d="M8 12l3 3 5-6" stroke="#7CC79A" stroke-width="1.6"/></svg>
+            <span><strong>Carta livre.</strong> Compra onde quiser, com poder de negociação à vista.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <h3>Financiamento</h3>
+        <p class="sub">Você paga o bem e os juros dele</p>
+        <ul>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#C0614F" stroke-width="1.6"/><path d="M8 8l8 8M16 8l-8 8" stroke="#C0614F" stroke-width="1.6"/></svg>
+            <span>Juros compostos de 9% a 14% ao ano, em média, durante todo o contrato.</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#C0614F" stroke-width="1.6"/><path d="M8 8l8 8M16 8l-8 8" stroke="#C0614F" stroke-width="1.6"/></svg>
+            <span>Entrada de 20% ou mais na maioria dos bancos.</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#C0614F" stroke-width="1.6"/><path d="M8 8l8 8M16 8l-8 8" stroke="#C0614F" stroke-width="1.6"/></svg>
+            <span>Aprovação depende de score e renda comprovada no dia da compra.</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#C0614F" stroke-width="1.6"/><path d="M8 8l8 8M16 8l-8 8" stroke="#C0614F" stroke-width="1.6"/></svg>
+            <span>Total pago pode se aproximar do dobro do valor do bem em prazos longos.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== QUEM TE ACOMPANHA ===================== -->
+<section class="quem" id="quem">
+  <div class="wrap quem-grid">
+    <div class="quem-foto reveal">
+      <img src="assets/jonatas.jpg" alt="Jônatas Yasumoto, consultor autorizado Ademicon, sorrindo de braços cruzados em um escritório" loading="lazy" width="880" height="1259">
+    </div>
+    <div class="reveal">
+      <span class="tag">Quem te acompanha</span>
+      <h2>Jônatas Yasumoto fica com você da adesão até a contemplação.</h2>
+      <p>Consórcio bom não é só escolher a carta certa. É saber <strong>em qual grupo entrar, quanto ofertar de lance e quando</strong>. Essa leitura vem de quem acompanha as assembleias todos os meses.</p>
+      <ul>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#9FB2C8" stroke-width="1.6"/><path d="M8 12l3 3 5-6" stroke="#9FB2C8" stroke-width="1.6"/></svg>
+          <span>Consultor autorizado da Ademicon, maior administradora independente de consórcios do país</span>
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#9FB2C8" stroke-width="1.6"/><path d="M8 12l3 3 5-6" stroke="#9FB2C8" stroke-width="1.6"/></svg>
+          <span>Plano montado para o seu objetivo e o seu orçamento, não uma cota de prateleira</span>
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#9FB2C8" stroke-width="1.6"/><path d="M8 12l3 3 5-6" stroke="#9FB2C8" stroke-width="1.6"/></svg>
+          <span>Estratégia de lance revisada com você a cada assembleia, até a contemplação</span>
+        </li>
+      </ul>
+      <a href="#" class="btn btn-gold js-whats" data-msg="geral">Quero falar com o Jônatas</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== O QUE DÁ PRA CONQUISTAR ===================== -->
+<section class="light" id="bens">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">Uma carta, vários destinos</span>
+      <h2>A mesma carta de crédito paga imóvel, carro, reforma e até capital de giro.</h2>
+      <p>O crédito é seu. Você escolhe o destino na hora de usar. Toque no que você quer conquistar.</p>
+    </div>
+    <!-- Fotos geradas no Higgsfield, mesmo tratamento: anoitecer, céu navy,
+      luzes quentes, sem pessoas. Cada card leva ao WhatsApp com o objetivo. -->
+    <div class="bens-grid reveal">
+      <a href="#" class="bem-tile b7 js-whats" data-obj="imóvel">
+        <img src="assets/img/bem-imovel.jpg" alt="Apartamento contemporâneo iluminado ao anoitecer" loading="lazy" onerror="this.remove()">
+        <div class="bem-info">
+          <h3>Imóvel</h3>
+          <p>Casa, apartamento ou terreno, novo ou usado. Vale também para construir e reformar.</p>
+          <span class="bem-cta">Quero simular isso</span>
+        </div>
+      </a>
+      <a href="#" class="bem-tile b5 js-whats" data-obj="veículo">
+        <img src="assets/img/bem-veiculo.jpg" alt="Carro novo estacionado em frente a uma casa ao anoitecer" loading="lazy" onerror="this.remove()">
+        <div class="bem-info">
+          <h3>Veículo</h3>
+          <p>Carro zero ou seminovo, moto, caminhão ou embarcação, com poder de à vista.</p>
+          <span class="bem-cta">Quero simular isso</span>
+        </div>
+      </a>
+      <a href="#" class="bem-tile b5 js-whats" data-obj="serviços">
+        <img src="assets/img/bem-servicos.jpg" alt="Mesa de festa de casamento sob varal de luzes ao anoitecer" loading="lazy" onerror="this.remove()">
+        <div class="bem-info">
+          <h3>Serviços</h3>
+          <p>Casamento, viagem, cirurgia ou curso, planejados sem cheque especial.</p>
+          <span class="bem-cta">Quero simular isso</span>
+        </div>
+      </a>
+      <a href="#" class="bem-tile b7 js-whats" data-obj="capital de giro">
+        <img src="assets/img/bem-negocio.jpg" alt="Fachada de comércio iluminado ao anoitecer" loading="lazy" onerror="this.remove()">
+        <div class="bem-info">
+          <h3>Capital para o negócio</h3>
+          <p>Fôlego para equipar, expandir ou capitalizar a empresa sem crédito caro.</p>
+          <span class="bem-cta">Quero simular isso</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROVA INSTITUCIONAL ===================== -->
+<section id="prova">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">Em que mãos seu dinheiro fica</span>
+      <h2>Quem administra os grupos é a Ademicon, sob regulação do Banco Central.</h2>
+    </div>
+    <div class="prova-grid reveal">
+      <div><div class="num">40 anos</div><div class="lbl">De grupo Ademicon no mercado</div></div>
+      <div><div class="num">+900 mil</div><div class="lbl">Cotas ativas administradas</div></div>
+      <div><div class="num">R$ 15 bi</div><div class="lbl">Em créditos sob administração</div></div>
+      <div><div class="num">Bacen</div><div class="lbl">Modalidade regulada e fiscalizada</div></div>
+    </div>
+
+    <!-- SLOT: depoimentos reais de clientes do Jônatas.
+      Quando houver material verdadeiro (nome, autorização e, se possível,
+      foto ou print), inserir aqui uma grade de 2 ou 3 depoimentos curtos.
+      Nenhum depoimento inventado entra nesta página. -->
+  </div>
+</section>
+
+<!-- ===================== FAQ ===================== -->
+<section class="light" id="duvidas">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">Perguntas frequentes</span>
+      <h2>As dúvidas que todo mundo tem antes de entrar num consórcio.</h2>
+    </div>
+    <div class="faq reveal">
+      <div class="faq-item aberto">
+        <h3 style="font-size:inherit;">
+          <button class="faq-q" aria-expanded="true">Quando eu recebo a carta de crédito?<span class="sinal" aria-hidden="true">+</span></button>
+        </h3>
+        <div class="faq-a"><p>Na contemplação, que acontece por sorteio ou por lance nas assembleias mensais do grupo. O sorteio dá chance igual a todos. O lance permite antecipar. Na simulação, o Jônatas mostra o histórico de contemplações do grupo indicado para você ter uma expectativa realista de prazo.</p></div>
+      </div>
+      <div class="faq-item">
+        <h3 style="font-size:inherit;">
+          <button class="faq-q" aria-expanded="false">E se eu demorar para ser contemplado?<span class="sinal" aria-hidden="true">+</span></button>
+        </h3>
+        <div class="faq-a"><p>Você pode ofertar lance em qualquer assembleia, inclusive usando parte da própria carta como lance embutido, sem tirar dinheiro do bolso. Enquanto a contemplação não vem, cada parcela paga é crédito seu dentro do grupo. O Jônatas monta a estratégia de lance junto com você.</p></div>
+      </div>
+      <div class="faq-item">
+        <h3 style="font-size:inherit;">
+          <button class="faq-q" aria-expanded="false">Consórcio é a mesma coisa que financiamento?<span class="sinal" aria-hidden="true">+</span></button>
+        </h3>
+        <div class="faq-a"><p>Não. No financiamento, um banco empresta o dinheiro e cobra juros desde a primeira parcela. No consórcio, o grupo se autofinancia: a Ademicon administra o fundo e cobra uma taxa de administração diluída no prazo, sem empréstimo e sem juros.</p></div>
+      </div>
+      <div class="faq-item">
+        <h3 style="font-size:inherit;">
+          <button class="faq-q" aria-expanded="false">Posso usar o FGTS?<span class="sinal" aria-hidden="true">+</span></button>
+        </h3>
+        <div class="faq-a"><p>Em consórcio de imóvel residencial, sim, dentro das regras do FGTS: para ofertar lance, complementar o valor da carta ou amortizar parcelas. O Jônatas confere se o seu caso se enquadra antes de você contar com esse recurso.</p></div>
+      </div>
+      <div class="faq-item">
+        <h3 style="font-size:inherit;">
+          <button class="faq-q" aria-expanded="false">Posso desistir depois de entrar?<span class="sinal" aria-hidden="true">+</span></button>
+        </h3>
+        <div class="faq-a"><p>Pode. A devolução dos valores segue o regulamento do grupo e as regras do Banco Central. Antes de você assinar qualquer coisa, o Jônatas explica exatamente como funcionam essas condições, sem letra miúda.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FECHAMENTO ===================== -->
+<section class="final" id="fim">
+  <div class="wrap reveal">
+    <span class="tag" style="margin-bottom:20px;">O próximo passo é uma conversa</span>
+    <h2>Daqui a dez anos, você quer ter pago juros ou ter o bem quitado sem eles?</h2>
+    <p>A simulação é gratuita, leva dez minutos no WhatsApp e você sai com o valor da carta, o prazo e a parcela do seu objetivo. Cada mês de espera é mais um aluguel pago ou mais uma parcela de juros de alguém.</p>
+    <div class="final-ctas">
+      <a href="#" class="btn btn-gold js-whats" data-msg="sim">Quero começar minha simulação</a>
+      <a href="#inicio" class="btn btn-ghost">Quero rever os valores</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Jônatas Yasumoto, consultor autorizado Ademicon</span>
+    <span>Ademicon Administradora de Consórcios, regulada pelo Banco Central do Brasil</span>
+  </div>
+</footer>
+
+<a href="#" class="fab js-whats" data-msg="geral" aria-label="Conversar com o Jônatas no WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0B1626" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+</a>
+
+<script>
+// ===================== WHATSAPP =====================
+var ZAP = "554185067050"; // +55 41 8506-7050
+
+function linkZap(msg){
+  return "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(msg);
+}
+
+function atualizaLinks(){
+  var tipoEl = document.getElementById("simTipo");
+  var prazoEl = document.getElementById("simPrazo");
+  var tipo = tipoEl.options[tipoEl.selectedIndex].text;
+  var prazo = prazoEl.options[prazoEl.selectedIndex].text;
+  var valor = document.getElementById("simValor").textContent;
+
+  var msgSim = "Olá Jônatas! Simulei uma carta de R$ " + valor + " para " + tipo + " em " + prazo + " e quero receber os valores oficiais da Ademicon.";
+  var msgGeral = "Olá Jônatas! Quero fazer uma simulação gratuita de consórcio Ademicon sem juros.";
+
+  document.querySelectorAll(".js-whats").forEach(function(a){
+    var msg = msgGeral;
+    if(a.dataset.msg === "sim") msg = msgSim;
+    if(a.dataset.obj) msg = "Olá Jônatas! Quero simular um consórcio Ademicon para " + a.dataset.obj + ".";
+    a.href = linkZap(msg);
+  });
+}
+
+// ===================== SIMULADOR =====================
+var slider = document.getElementById("simSlider");
+var prazoSelect = document.getElementById("simPrazo");
+var tipoSelect = document.getElementById("simTipo");
+
+function fmt(n){
+  return Math.round(n).toLocaleString("pt-BR");
+}
+
+function recalcula(){
+  var valor = parseInt(slider.value, 10);
+  var prazo = parseInt(prazoSelect.value, 10);
+  // Estimativa ilustrativa: valor da carta acrescido de uma taxa de
+  // administração aproximada de 18% do crédito, diluída no prazo.
+  // Não representa a tabela oficial de nenhum grupo Ademicon.
+  var parcela = (valor * 1.18) / prazo;
+  document.getElementById("simValor").textContent = fmt(valor);
+  document.getElementById("simParcela").textContent = "R$ " + fmt(parcela);
+  atualizaLinks();
+}
+
+slider.addEventListener("input", recalcula);
+prazoSelect.addEventListener("change", recalcula);
+tipoSelect.addEventListener("change", atualizaLinks);
+recalcula();
+
+// ===================== FAQ =====================
+document.querySelectorAll(".faq-item").forEach(function(item){
+  var botao = item.querySelector(".faq-q");
+  botao.addEventListener("click", function(){
+    var estavaAberto = item.classList.contains("aberto");
+    document.querySelectorAll(".faq-item").forEach(function(i){
+      i.classList.remove("aberto");
+      i.querySelector(".faq-q").setAttribute("aria-expanded", "false");
+    });
+    if(!estavaAberto){
+      item.classList.add("aberto");
+      botao.setAttribute("aria-expanded", "true");
+    }
+  });
+});
+
+// ===================== REVELAÇÃO AO ROLAR =====================
+if("IntersectionObserver" in window){
+  var obs = new IntersectionObserver(function(entradas){
+    entradas.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add("in");
+        obs.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.12});
+  document.querySelectorAll(".reveal").forEach(function(el){ obs.observe(el); });
+}else{
+  document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+}
+</script>
+
+</body>
+</html>
