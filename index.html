@@ -364,7 +364,12 @@ footer{border-top:1px solid var(--line);padding:36px 0;}
 @media (max-width:900px){
   section{padding:72px 0;}
   .nav-links{display:none;}
-  .hero{padding:56px 0 72px;}
+  /* no celular a foto vertical ganha uma faixa livre abaixo do simulador */
+  .hero{padding:56px 0 400px;}
+  .hero-bg{object-position:58% bottom;}
+  .hero::after{
+    background:linear-gradient(180deg, rgba(11,22,38,0.94) 0%, rgba(11,22,38,0.78) 50%, rgba(11,22,38,0.12) 100%);
+  }
   .hero-grid{grid-template-columns:1fr;gap:48px;}
   .dor-grid{grid-template-columns:1fr;gap:40px;}
   .mec-grid{grid-template-columns:1fr;}
@@ -420,9 +425,12 @@ footer{border-top:1px solid var(--line);padding:36px 0;}
 <section class="hero" id="inicio">
   <!-- Imagem de fundo da primeira dobra, gerada no Higgsfield.
     Papel na venda: mostrar o bem desejado no clima da página.
-    Descrição exata: fachada de casa brasileira contemporânea ao anoitecer,
-    céu azul-marinho profundo, luzes internas quentes acesas, sem pessoas. -->
-  <img class="hero-bg" src="assets/img/hero-casa.jpg" alt="" aria-hidden="true" onerror="this.remove()">
+    Desktop: fachada larga ao anoitecer. Mobile: versão vertical com o céu
+    no topo (atrás do texto) e a casa iluminada na parte de baixo. -->
+  <picture>
+    <source media="(max-width:900px)" srcset="assets/img/hero-casa-mobile.jpg">
+    <img class="hero-bg" src="assets/img/hero-casa.jpg" alt="" aria-hidden="true" onerror="this.parentElement.remove()">
+  </picture>
   <div class="wrap hero-grid">
     <div class="reveal">
       <span class="tag">Consultor autorizado Ademicon</span>
